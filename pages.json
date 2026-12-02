@@ -1,0 +1,36 @@
+{
+	"pages": [
+		{ "path": "pages/index/index", "style": { "navigationStyle": "custom", "enablePullDownRefresh": true } },
+		{ "path": "pages/category/category", "style": { "navigationBarTitleText": "分类" } },
+		{ "path": "pages/cart/cart", "style": { "navigationBarTitleText": "购物车" } },
+		{ "path": "pages/my/my", "style": { "navigationStyle": "custom" } },
+		{ "path": "pages/login/login", "style": { "navigationBarTitleText": "登录" } },
+		{ "path": "pages/hot/hot", "style": { "navigationBarTitleText": "热门推荐" } },
+		{ "path": "pages/goods/goods", "style": { "navigationBarTitleText": "商品详情" } },
+		{ "path": "pagesMember/settings/settings", "style": { "navigationBarTitleText": "设置" } },
+		{ "path": "pagesMember/profile/profile", "style": { "navigationBarTitleText": "个人信息" } },
+		{ "path": "pagesMember/address/address", "style": { "navigationBarTitleText": "收货地址" } },
+		{ "path": "pagesMember/address-form/address-form", "style": { "navigationBarTitleText": "新增地址" } },
+		{ "path": "pagesOrder/create/create", "style": { "navigationBarTitleText": "填写订单" } },
+		{ "path": "pagesOrder/detail/detail", "style": { "navigationBarTitleText": "订单详情" } },
+		{ "path": "pagesOrder/payment/payment", "style": { "navigationBarTitleText": "模拟支付" } },
+		{ "path": "pagesOrder/list/list", "style": { "navigationBarTitleText": "我的订单" } }
+	],
+	"globalStyle": {
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "shop",
+		"navigationBarBackgroundColor": "#ffffff",
+		"backgroundColor": "#f5f5f5"
+	},
+	"tabBar": {
+		"color": "#777777",
+		"selectedColor": "#27ba9b",
+		"backgroundColor": "#ffffff",
+		"list": [
+			{ "pagePath": "pages/index/index", "text": "首页", "iconPath": "static/tabs/home_default.png", "selectedIconPath": "static/tabs/home_selected.png" },
+			{ "pagePath": "pages/category/category", "text": "分类", "iconPath": "static/tabs/category_default.png", "selectedIconPath": "static/tabs/category_selected.png" },
+			{ "pagePath": "pages/cart/cart", "text": "购物车", "iconPath": "static/tabs/cart_default.png", "selectedIconPath": "static/tabs/cart_selected.png" },
+			{ "pagePath": "pages/my/my", "text": "我的", "iconPath": "static/tabs/user_default.png", "selectedIconPath": "static/tabs/user_selected.png" }
+		]
+	}
+}
