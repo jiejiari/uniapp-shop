@@ -42,12 +42,14 @@
 <script setup lang="ts">
 import { reactive, ref, onMounted } from 'vue'
 import { getProfile, updateProfile, uploadAvatar } from '@/api/member'
-import { profileFromStorage, back, notify } from '@/utils/member'
+import { back, notify } from '@/utils/member'
+import { useUserStore } from '@/stores/user'
 
 const defaultAvatar = 'https://yjy-xiaotuxian-dev.oss-cn-beijing.aliyuncs.com/picture/2021-04-06/db628d42-88a7-46e7-abb8-659448c33081.png'
 const date = new Date()
 const today = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-const stored = profileFromStorage()
+const user = useUserStore()
+const stored = user.profile
 const form = reactive({ account: stored.account || '', avatar: stored.avatar || '', nickname: stored.nickname || '', gender: '', birthday: '', profession: '' })
 const saving = ref(false)
 const uploading = ref(false)
@@ -58,6 +60,7 @@ onMounted(async () => {
   try {
     const data = await getProfile()
     Object.assign(form, data)
+    user.updateProfile(data)
   } catch (error: any) {
     notify(error?.message || '资料加载失败')
   } finally {
@@ -77,7 +80,7 @@ function chooseAvatar() {
       try {
         const avatar = await uploadAvatar(filePath)
         form.avatar = avatar
-        uni.setStorageSync('profile', { ...profileFromStorage(), avatar })
+        user.updateProfile({ avatar })
         notify('头像更新成功')
       } catch (error: any) {
         notify(error?.message || '头像上传失败')
@@ -107,7 +110,7 @@ async function save() {
   saving.value = true
   try {
     const data = await updateProfile({ nickname: form.nickname, gender: form.gender, birthday: form.birthday, profession: form.profession })
-    uni.setStorageSync('profile', { ...profileFromStorage(), ...form, ...data })
+    user.updateProfile({ ...form, ...data })
     notify('保存成功')
     setTimeout(back, 300)
   } catch (error: any) {

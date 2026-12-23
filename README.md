@@ -4,7 +4,7 @@
 
 ## 技术栈
 
-- uni-app、Vue 3、TypeScript、SCSS
+- uni-app、Vue 3、Pinia、TypeScript、SCSS
 - uni-ui：`uni-search-bar`、`uni-icons` 和 `uni-scss`
 - `uni.request` 和 `uni.uploadFile`：接口请求与头像上传
 - uni 本地存储：登录令牌、会员资料及页面间临时数据
@@ -32,6 +32,7 @@ shop/
 ├── pagesMember/         # 会员资料、设置和地址页面
 ├── pagesOrder/          # 下单、订单详情、支付和订单列表页面
 ├── static/              # 图片和底部导航图标
+├── stores/              # 用户和购物车共享状态
 ├── styles/              # 公共样式
 ├── uni_modules/         # 本地 uni-ui 组件
 ├── utils/               # 会员及商城工具函数
@@ -46,8 +47,8 @@ shop/
 
 ## 本地运行
 
-1. 使用 HBuilderX 打开项目根目录。
-2. 选择“运行到浏览器”启动 H5，或选择“运行到微信开发者工具”启动微信小程序。
+1. 在项目根目录执行 `npm install --legacy-peer-deps` 安装 Pinia 持久化插件；Pinia 本身由 HBuilderX 内置。
+2. 使用 HBuilderX 打开项目根目录，选择运行到浏览器或微信开发者工具。
 3. 运行微信小程序前，在 `manifest.json` 的 `mp-weixin.appid` 中配置自己的有效 AppID，并在微信开发者工具中打开相应项目。
 
 
@@ -77,5 +78,5 @@ https://pcapi-xiaotuxian-front-devtest.itheima.net
 - 微信小程序使用手机号授权登录。需要有效 AppID、相应微信能力及兼容的后端配置；当前接口沿用参考项目的 `encryptedData` 和 `iv` 协议，真实授权流程仍需联调验证。
 - 支付是演示性质的模拟支付，不涉及真实扣款。
 ## 注意事项
-- 项目接口文档：`https://s.apifox.cn/0e6ee326-d646-41bd-9214-29dbf47648fa/api-43426882`，请遵守接口文档使用规范
+- 项目接口文档：[](https://s.apifox.cn/0e6ee326-d646-41bd-9214-29dbf47648fa/api-43426882)，请遵守接口文档使用规范
 - 本项目仅用于学习和开发测试，请遵守接口来源及相关平台的使用条款。

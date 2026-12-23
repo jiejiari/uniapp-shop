@@ -49,11 +49,13 @@ import type { ShopBanner, ShopHomeCategory, ShopHomeHot } from '@/api/types'
 import GuessSection from '@/components/mall/GuessSection.vue'
 import { useGuessList } from '@/composables/useGuessList'
 import { imageUrl } from '@/utils/mall'
+import { useNavigationStore } from '@/stores/navigation'
 
 const banners = ref<ShopBanner[]>([])
 const categories = ref<ShopHomeCategory[]>([])
 const hot = ref<ShopHomeHot[]>([])
 const { guessRef, onScrollToLower } = useGuessList()
+const navigation = useNavigationStore()
 let headerStyle = {}
 let brandStyle = {}
 
@@ -87,7 +89,7 @@ async function loadHome() {
 
 // 前往分类页并传递当前分类。
 function goCategory(id?: string) {
-	if (id) uni.setStorageSync('mallCategoryId', id)
+	navigation.categoryId = id || ''
 	uni.switchTab({ url: '/pages/category/category', fail: () => uni.navigateTo({ url: '/pages/category/category' }) })
 }
 

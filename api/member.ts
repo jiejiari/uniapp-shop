@@ -1,9 +1,12 @@
 import { apiBaseUrl, request } from '@/api/request'
+import { useUserStore } from '@/stores/user'
+import { useCartStore } from '@/stores/cart'
 
 // 上传头像并返回服务端保存后的图片地址。
 export function uploadAvatar(filePath: string): Promise<string> {
 	return new Promise((resolve, reject) => {
-		const token = uni.getStorageSync('token')
+		const user = useUserStore()
+		const token = user.token
 		if (!token) { reject(new Error('请先登录')); return }
 		uni.uploadFile({
 			url: `${apiBaseUrl}/member/profile/avatar`,
@@ -11,14 +14,18 @@ export function uploadAvatar(filePath: string): Promise<string> {
 			name: 'file',
 			header: { 'source-client': 'miniapp', Authorization: token },
 			success: (response) => {
+				if (response.statusCode === 401) {
+					if (user.token === token) {
+						user.clear()
+						useCartStore().clear(true)
+					}
+					reject(new Error('登录已失效，请重新登录'))
+					return
+				}
 				let data: { code?: string | number; msg?: string; result?: { avatar?: string } }
 				try { data = JSON.parse(response.data) }
 				catch { reject(new Error('头像上传结果异常')); return }
-				if (response.statusCode === 401) {
-					uni.removeStorageSync('token')
-					uni.removeStorageSync('profile')
-					reject(new Error('登录已失效，请重新登录'))
-				} else if (response.statusCode < 200 || response.statusCode >= 300 || (data?.code != null && String(data.code) !== '1' && String(data.code) !== '200')) {
+				if (response.statusCode < 200 || response.statusCode >= 300 || (data?.code != null && String(data.code) !== '1' && String(data.code) !== '200')) {
 					reject(new Error(data?.msg || '头像上传失败'))
 				} else if (!data?.result?.avatar) {
 					reject(new Error('头像上传结果异常'))

@@ -33,15 +33,16 @@
   </view>
 </template>
 <script setup lang="ts">
-import { ref } from 'vue'
-import { onReachBottom, onShow } from '@dcloudio/uni-app'
+import { storeToRefs } from 'pinia'
+import { onReachBottom } from '@dcloudio/uni-app'
 import GuessSection from '@/components/mall/GuessSection.vue'
 import { useGuessList } from '@/composables/useGuessList'
-import { profileFromStorage, hasToken as tokenExists, go } from '@/utils/member'
+import { go } from '@/utils/member'
+import { useUserStore } from '@/stores/user'
 
 const defaultAvatar = 'https://yjy-xiaotuxian-dev.oss-cn-beijing.aliyuncs.com/picture/2021-04-06/db628d42-88a7-46e7-abb8-659448c33081.png'
-const profile = ref(profileFromStorage())
-const hasToken = ref(tokenExists())
+const user = useUserStore()
+const { profile, isLoggedIn: hasToken } = storeToRefs(user)
 const { guessRef, onScrollToLower } = useGuessList()
 let headerStyle = {}
 // #ifdef MP-WEIXIN
@@ -58,10 +59,6 @@ const orderMenus = [
 
 onReachBottom(onScrollToLower)
 
-onShow(() => {
-  profile.value = profileFromStorage()
-  hasToken.value = tokenExists()
-})
 </script>
 <style lang="scss" scoped>
 @import '@/styles/member.scss';

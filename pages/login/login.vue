@@ -27,6 +27,10 @@
 import { ref } from 'vue'
 import { login, mockLogin as loginWithMockPhone, loginWithWechatPhone } from '@/api/member'
 import { notify } from '@/utils/member'
+import { useUserStore } from '@/stores/user'
+import { useCartStore } from '@/stores/cart'
+const user = useUserStore()
+const cart = useCartStore()
 const account = ref(''), password = ref(''), loading = ref(false)
 // #ifdef MP-WEIXIN
 const wechatCode = ref('')
@@ -61,8 +65,8 @@ async function wechatPhoneLogin(event: any) {
   try {
     const data = await loginWithWechatPhone(code, encryptedData, iv)
     if (!data?.token) throw new Error('登录接口未返回 token')
-    uni.setStorageSync('token', data.token)
-    uni.setStorageSync('profile', data)
+    cart.clear()
+    user.setLogin(data.token, data)
     notify('登录成功')
     setTimeout(returnToPrevious, 300)
   } catch (error: any) {
@@ -84,7 +88,7 @@ async function submit() {
     const data = await login(account.value, password.value)
     const token = data?.token || data?.accessToken || data?.data?.token
     if (!token) throw new Error(data?.msg || '登录接口未返回 token')
-    uni.setStorageSync('token', token); uni.setStorageSync('profile', data)
+    cart.clear(); user.setLogin(token, data)
     notify('登录成功'); setTimeout(returnToPrevious, 300)
   } catch (error: any) { notify(error?.message || '登录失败') } finally { loading.value = false }
 }
@@ -95,8 +99,8 @@ async function mockLogin() {
   try {
     const data = await loginWithMockPhone()
     if (!data?.token) throw new Error('登录接口未返回 token')
-    uni.setStorageSync('token', data.token)
-    uni.setStorageSync('profile', data)
+    cart.clear()
+    user.setLogin(data.token, data)
     notify('登录成功')
     setTimeout(returnToPrevious, 300)
   } catch (error: any) { notify(error?.message || '登录失败') } finally { loading.value = false }

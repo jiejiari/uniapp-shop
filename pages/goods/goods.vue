@@ -81,12 +81,15 @@
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { getGoodsDetail } from '@/api/shop'
-import { addCartItem } from '@/api/cart'
+import { useCartStore } from '@/stores/cart'
+import { useUserStore } from '@/stores/user'
 import type { ShopGoodsDetail, ShopSku } from '@/api/types'
 import GoodsGrid from '@/components/mall/GoodsGrid.vue'
 import { imageUrl } from '@/utils/mall'
 
 const goods = ref<ShopGoodsDetail>({})
+const cart = useCartStore()
+const user = useUserStore()
 const id = ref('')
 const loading = ref(false)
 const error = ref(false)
@@ -166,7 +169,7 @@ async function confirm() {
 		return
 	}
 	if (action.value === 'select') { showPicker.value = false; return }
-	if (!uni.getStorageSync('token')) {
+	if (!user.isLoggedIn) {
 		uni.navigateTo({ url: '/pages/login/login' })
 		return
 	}
@@ -176,11 +179,11 @@ async function confirm() {
 	}
 	submitting.value = true
 	try {
-		await addCartItem(sku.value.id, count.value)
+		await cart.add(sku.value.id, count.value)
 		showPicker.value = false
 		uni.showToast({ title: '已加入购物车', icon: 'success' })
 	} catch (e) {
-		if (!uni.getStorageSync('token')) {
+		if (!user.isLoggedIn) {
 			uni.navigateTo({ url: '/pages/login/login' })
 			return
 		}

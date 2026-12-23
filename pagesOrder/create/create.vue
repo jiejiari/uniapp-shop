@@ -54,6 +54,8 @@ import { onLoad, onShow } from '@dcloudio/uni-app'
 import { getCheckout, createOrder } from '@/api/order'
 import { go, notify } from '@/utils/member'
 import { imageUrl } from '@/utils/mall'
+import { useNavigationStore } from '@/stores/navigation'
+const navigation = useNavigationStore()
 const checkout = ref<any>(null),
 	address = ref<any>(null),
 	message = ref(''),
@@ -64,10 +66,10 @@ function money(value: number | string | undefined) {
 	return value == null ? '--' : Number(value).toFixed(2)
 }
 onLoad(async (options) => {
-	uni.removeStorageSync('selectedAddress')
+	navigation.selectedAddress = null
 	try {
 		checkout.value = await getCheckout(options || {})
-		address.value = checkout.value?.userAddresses?.find((item: any) => item.isDefault) || null
+		if (!address.value) address.value = checkout.value?.userAddresses?.find((item: any) => item.isDefault) || null
 	} catch (e: any) {
 		notify(e?.message || '预结算失败')
 	} finally {
@@ -75,8 +77,11 @@ onLoad(async (options) => {
 	}
 })
 onShow(() => {
-	const selected = uni.getStorageSync('selectedAddress')
-	if (selected?.id) address.value = selected
+	const selected = navigation.selectedAddress
+	if (selected?.id) {
+		address.value = selected
+		navigation.selectedAddress = null
+	}
 })
 // 提交当前结算订单。
 async function submit() {
@@ -97,7 +102,7 @@ async function submit() {
 			payType: 1,
 		})
 		if (!result?.id) throw new Error('下单接口未返回订单编号')
-		uni.removeStorageSync('selectedAddress')
+		navigation.selectedAddress = null
 		uni.redirectTo({ url: `/pagesOrder/detail/detail?id=${encodeURIComponent(result.id)}` })
 	} catch (e: any) {
 		notify(e?.message || '提交订单失败')

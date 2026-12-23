@@ -1,4 +1,6 @@
 import type { ApiResponse } from './types'
+import { useUserStore } from '@/stores/user'
+import { useCartStore } from '@/stores/cart'
 
 export const apiBaseUrl = 'https://pcapi-xiaotuxian-front-devtest.itheima.net'
 
@@ -11,7 +13,8 @@ interface RequestOptions {
 // 统一处理商城接口、登录状态和业务错误。
 export function request<T = any>(path: string, options: RequestOptions = {}): Promise<T> {
 	return new Promise((resolve, reject) => {
-		const token = uni.getStorageSync('token')
+		const user = useUserStore()
+		const token = user.token
 		if (options.auth && !token) {
 			reject(new Error('请先登录'))
 			return
@@ -25,8 +28,10 @@ export function request<T = any>(path: string, options: RequestOptions = {}): Pr
 			success: (response) => {
 				const data = response.data as ApiResponse<T>
 				if (response.statusCode === 401) {
-					uni.removeStorageSync('token')
-					uni.removeStorageSync('profile')
+					if (token && user.token === token) {
+						user.clear()
+						useCartStore().clear(true)
+					}
 					reject(new Error('登录已失效，请重新登录'))
 				} else if (response.statusCode < 200 || response.statusCode >= 300) {
 					reject(new Error(data?.msg || `请求失败 (${response.statusCode})`))

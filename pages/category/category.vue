@@ -30,8 +30,10 @@ import { getCategories, getCategoryBanners } from '@/api/shop'
 import type { ShopBanner, ShopCategory } from '@/api/types'
 import GoodsGrid from '@/components/mall/GoodsGrid.vue'
 import { imageUrl } from '@/utils/mall'
+import { useNavigationStore } from '@/stores/navigation'
 
 const categories = ref<ShopCategory[]>([])
+const navigation = useNavigationStore()
 const banners = ref<ShopBanner[]>([])
 const active = ref(0)
 const error = ref(false)
@@ -39,12 +41,12 @@ const current = computed(() => categories.value[active.value] || { name: '', chi
 
 // 选择首页传入的一级分类。
 function selectCategory() {
-	const id = uni.getStorageSync('mallCategoryId')
+	const id = navigation.categoryId
 	if (!id || !categories.value.length) return
 	const index = categories.value.findIndex((item) => String(item.id) === String(id))
 	if (index >= 0) active.value = index
 	else uni.showToast({ title: '未找到对应分类', icon: 'none' })
-	uni.removeStorageSync('mallCategoryId')
+	navigation.categoryId = ''
 }
 
 // 加载一级分类和其下的商品。

@@ -27,6 +27,8 @@ import { ref } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
 import { getAddresses, deleteAddress } from '@/api/member'
 import { Address, back, go, notify } from '@/utils/member'
+import { useNavigationStore } from '@/stores/navigation'
+const navigation = useNavigationStore()
 const addresses = ref<Address[]>([]), loading = ref(true), fromOrder = ref(false)
 onLoad((options) => { fromOrder.value = options?.from === 'order' })
 // 加载并整理收货地址列表。
@@ -43,7 +45,7 @@ function edit(item?: Address) {
 }
 // 从订单页面进入时选择收货地址。
 function select(item: Address) {
-  if (fromOrder.value) { uni.setStorageSync('selectedAddress', item); back() }
+  if (fromOrder.value) { navigation.selectedAddress = item; back() }
 }
 // 确认后删除地址并刷新列表。
 async function remove(item: Address) {

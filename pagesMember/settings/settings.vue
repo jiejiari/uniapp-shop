@@ -13,6 +13,10 @@
 </template>
 <script setup lang="ts">
 import { go } from '@/utils/member'
+import { useUserStore } from '@/stores/user'
+import { useCartStore } from '@/stores/cart'
+const user = useUserStore()
+const cart = useCartStore()
 
 // 确认后清除登录信息并返回上一页。
 function logout() {
@@ -21,8 +25,8 @@ function logout() {
     confirmColor: '#27ba9b',
     success: ({ confirm }) => {
       if (!confirm) return
-      uni.removeStorageSync('token')
-      uni.removeStorageSync('profile')
+      user.clear()
+      cart.clear()
       uni.navigateBack({ fail: () => uni.switchTab({ url: '/pages/my/my' }) })
     }
   })

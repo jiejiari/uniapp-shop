@@ -61,72 +61,43 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
+import { storeToRefs } from 'pinia'
 import { onReachBottom, onShow } from '@dcloudio/uni-app'
-import { deleteCartItems, getCart, selectCartItems, updateCartItem } from '@/api/cart'
+import { deleteCartItems, selectCartItems, updateCartItem } from '@/api/cart'
+import { useCartStore } from '@/stores/cart'
+import { useUserStore } from '@/stores/user'
 import type { CartItem, CartItemUpdate } from '@/api/types'
 import GuessSection from '@/components/mall/GuessSection.vue'
 import { useGuessList } from '@/composables/useGuessList'
 
-const items = ref<CartItem[]>([])
-const loggedIn = ref(false)
-const loading = ref(false)
-const error = ref('')
-const busy = ref(false)
-const authExpired = ref(false)
-let loadVersion = 0
+const cart = useCartStore()
+const user = useUserStore()
+const { items, loading, error, busy, authExpired, allSelected, selectedCount, totalPrice } = storeToRefs(cart)
+const { isLoggedIn: loggedIn } = storeToRefs(user)
 const { guessRef, onScrollToLower } = useGuessList()
-
-const allSelected = computed(() => items.value.length > 0 && items.value.every((item) => item.selected))
-const selectedCount = computed(() => items.value.reduce((sum, item) => sum + (item.selected ? item.count : 0), 0))
-const totalPrice = computed(() => (items.value.reduce((sum, item) => sum + (item.selected ? Math.round(Number(item.nowPrice) * 100) * item.count : 0), 0) / 100).toFixed(2))
 
 onReachBottom(onScrollToLower)
 
 // 每次进入页面时检查登录状态并同步服务端购物车。
 onShow(() => {
-	loggedIn.value = !!uni.getStorageSync('token')
 	if (loggedIn.value) {
 		loadCart()
 	} else {
-		loadVersion++
-		items.value = []
-		loading.value = false
-		error.value = ''
+		cart.clear(cart.authExpired)
 	}
 })
 
 // 登录失效后清空购物车并提供登录入口。
 function handleAuthExpired() {
-	if (uni.getStorageSync('token')) return false
-	loadVersion++
-	loggedIn.value = false
-	items.value = []
-	loading.value = false
-	authExpired.value = true
+	if (user.isLoggedIn) return false
+	cart.clear(true)
 	return true
 }
 
 // 获取购物车列表，避免过期请求覆盖新的页面状态。
-async function loadCart() {
-	const version = ++loadVersion
-	loading.value = true
-	error.value = ''
-	authExpired.value = false
-	try {
-		const result = await getCart()
-		if (version !== loadVersion) return
-		if (!Array.isArray(result)) throw new Error('购物车数据格式异常')
-		items.value = result
-	} catch (e) {
-		if (version === loadVersion) {
-			if (!handleAuthExpired()) {
-				error.value = e instanceof Error && e.message ? e.message : '网络开小差了，请稍后重试'
-			}
-		}
-	} finally {
-		if (version === loadVersion) loading.value = false
-	}
+function loadCart() {
+	return cart.load()
 }
 
 // 修改单个商品的数量或选中状态，成功后同步界面。

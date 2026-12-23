@@ -15,10 +15,16 @@ app.$mount()
 import {
 	createSSRApp
 } from 'vue'
+import * as Pinia from 'pinia'
+import persist from 'pinia-plugin-persistedstate'
 export function createApp() {
 	const app = createSSRApp(App)
+	const pinia = Pinia.createPinia()
+	pinia.use(persist)
+	app.use(pinia)
 	return {
-		app
+		app,
+		Pinia
 	}
 }
 // #endif
